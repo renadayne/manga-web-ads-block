@@ -16,7 +16,8 @@ async function applySettings() {
   if (!domains.length) return;
   const matches = domains.map(d => `*://*.${d}/*`);
   await chrome.scripting.registerContentScripts([
-    { id: 'guard', matches, js: ['content/guard.js'], runAt: 'document_start', world: 'MAIN' }
+    { id: 'guard', matches, js: ['content/guard.js'], runAt: 'document_start', world: 'MAIN' },
+    { id: 'clean', matches, js: ['content/clean.js'], css: ['content/clean.css'], runAt: 'document_start' }
   ]);
 }
 

@@ -1,0 +1,7 @@
+/* Lớp phủ quảng cáo đã thấy: catfish, banner bay hai bên, popup và nền tối. */
+.w-overlay,
+.w-backdrop {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
