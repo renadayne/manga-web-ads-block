@@ -8,13 +8,21 @@
     "declarativeNetRequest",
     "scripting",
     "storage",
+    "activeTab",
     "webNavigation"
   ],
   "host_permissions": [
     "*://*.truyenqqko.com/*"
   ],
+  "optional_host_permissions": [
+    "*://*/*"
+  ],
   "background": {
     "service_worker": "background.js",
     "type": "module"
+  },
+  "action": {
+    "default_title": "Truyện Sạch",
+    "default_popup": "popup/popup.html"
   }
 }

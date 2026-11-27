@@ -74,6 +74,18 @@ chrome.runtime.onInstalled.addListener(sync);
 chrome.runtime.onStartup.addListener(sync);
 chrome.storage.onChanged.addListener(changes => { if (changes.sites) sync(); });
 
+// Lưu tên miền mới ở đây vì popup có thể đóng khi Chrome hỏi quyền.
+chrome.permissions.onAdded.addListener(async () => {
+  const { pending } = await chrome.storage.local.get('pending');
+  if (!pending) return;
+  const granted = await chrome.permissions.contains({ origins: [`*://*.${pending}/*`] });
+  if (!granted) return;
+  const sites = await getSites();
+  sites[pending] = true;
+  await chrome.storage.local.set({ sites });
+  await chrome.storage.local.remove('pending');
+});
+
 // Đóng tab lạ do trang truyện mở ra (phòng khi quảng cáo lách được script chặn).
 chrome.webNavigation.onCreatedNavigationTarget.addListener(async ({ sourceTabId, tabId, url }) => {
   const domains = enabledDomains(await getSites());
