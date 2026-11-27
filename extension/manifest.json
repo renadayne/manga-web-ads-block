@@ -5,6 +5,7 @@
   "description": "Chặn popup, popunder, banner nổi và chuyển hướng quảng cáo trên web đọc truyện.",
   "minimum_chrome_version": "111",
   "permissions": [
+    "declarativeNetRequest",
     "scripting",
     "storage",
     "webNavigation"

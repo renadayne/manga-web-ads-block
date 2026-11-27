@@ -1,4 +1,6 @@
-import { DEFAULT_SITES, ALLOWED_NAVIGATION } from './config.js';
+import {
+  DEFAULT_SITES, AD_DOMAINS, AD_PATHS, ALLOWED_RESOURCES, ALLOWED_NAVIGATION
+} from './config.js';
 
 async function getSites() {
   const { sites } = await chrome.storage.local.get('sites');
@@ -9,8 +11,51 @@ const enabledDomains = sites => Object.keys(sites).filter(d => sites[d]);
 
 const hostIn = (host, list) => list.some(d => host === d || host.endsWith('.' + d));
 
+function buildRules(domains) {
+  if (!domains.length) return [];
+  const from = { initiatorDomains: domains };
+  return [
+    {
+      id: 1, priority: 1, action: { type: 'block' },
+      condition: {
+        ...from,
+        requestDomains: AD_DOMAINS,
+        resourceTypes: ['main_frame', 'sub_frame', 'script', 'image', 'stylesheet',
+          'xmlhttprequest', 'media', 'font', 'websocket', 'ping', 'other']
+      }
+    },
+    ...AD_PATHS.map((path, i) => ({
+      id: 10 + i, priority: 1, action: { type: 'block' },
+      condition: { ...from, urlFilter: path, resourceTypes: ['script'] }
+    })),
+    {
+      id: 2, priority: 1, action: { type: 'block' },
+      condition: {
+        ...from,
+        excludedRequestDomains: [...domains, ...ALLOWED_RESOURCES],
+        resourceTypes: ['script', 'sub_frame', 'xmlhttprequest', 'websocket', 'object', 'ping']
+      }
+    },
+    {
+      // Chốt chặn cuối: trang truyện không được tự chuyển bạn sang nơi lạ.
+      id: 3, priority: 1, action: { type: 'block' },
+      condition: {
+        ...from,
+        excludedRequestDomains: [...domains, ...ALLOWED_NAVIGATION],
+        resourceTypes: ['main_frame']
+      }
+    }
+  ];
+}
+
 async function applySettings() {
   const domains = enabledDomains(await getSites());
+
+  const old = await chrome.declarativeNetRequest.getDynamicRules();
+  await chrome.declarativeNetRequest.updateDynamicRules({
+    removeRuleIds: old.map(r => r.id),
+    addRules: buildRules(domains)
+  });
 
   await chrome.scripting.unregisterContentScripts();
   if (!domains.length) return;
