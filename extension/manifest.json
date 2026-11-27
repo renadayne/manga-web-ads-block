@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Truyện Sạch",
+  "version": "0.1.0",
+  "description": "Chặn popup, popunder, banner nổi và chuyển hướng quảng cáo trên web đọc truyện.",
+  "minimum_chrome_version": "111",
+  "permissions": [
+    "scripting",
+    "storage",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "*://*.truyenqqko.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  }
+}
